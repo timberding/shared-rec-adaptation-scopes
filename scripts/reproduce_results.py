@@ -1,10 +1,12 @@
 """Recompute validation choices and seed-paired contrasts from included records."""
 import ast
+import csv
 import hashlib
 import json
 import math
+from itertools import combinations
 from pathlib import Path
-from statistics import mean, stdev
+from statistics import mean, median, stdev
 from scope_policy import policy
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,6 +37,59 @@ def paired(values):
     m = mean(values)
     half = 2.7764451051977987 * stdev(values) / math.sqrt(5)
     return {'mean': m, 'ci95': [m-half, m+half], 'by_seed': dict(zip(SEEDS, values))}
+
+
+def return_interval_results(video_games):
+    saved = read('records/video_games_return_intervals.json')
+    close(saved['max_adaptation_epochs'], 50)
+    close(saved['seeds'], records['seeds'])
+    cohorts = saved['cohorts']
+    full_test = video_games[SEEDS[0]]['test']['50']['S0']['domains']['video_games']['metrics']
+    close(sum(c['eligible'] for c in cohorts.values()), full_test['all']['n'])
+    close(cohorts['gt365']['covered'], full_test['long_known']['n'])
+
+    output = {'cohorts': cohorts}
+    names = [('additive_minus_base', 'S4a', 'S0'), ('head_minus_base', 'S6', 'S0'),
+             ('additive_minus_head', 'S4a', 'S6')]
+    for panel, bins in saved['ndcg10_pct'].items():
+        population = {'covered': 'long_known', 'all_eligible': 'long_all'}[panel]
+        for method, scores in bins['gt365'].items():
+            close(scores, [100 * video_games[s]['test']['50'][method]['domains']
+                           ['video_games']['metrics'][population]['ndcg10'] for s in SEEDS])
+        contrasts = {gap: {name: paired([a - b for a, b in zip(scores[first], scores[second])])
+                           for name, first, second in names} for gap, scores in bins.items()}
+        output[panel] = {
+            'contrasts_pp': contrasts,
+            'gt365_minus_shorter_gain_pp': {
+                short: {name: paired([contrasts['gt365'][name]['by_seed'][s]
+                                      - contrasts[short][name]['by_seed'][s] for s in SEEDS])
+                        for name, _, _ in names}
+                for short in ('le90', '91to365')
+            },
+        }
+    return output
+
+
+def base_variation_results(video_games):
+    with (ROOT / 'records/video_games_base_variation.csv').open(newline='') as stream:
+        pairs = list(csv.DictReader(stream))
+    expected_pairs = sorted(tuple(sorted(pair)) for pair in combinations(SEEDS, 2))
+    summary = {}
+    for phase in ('validation', 'test'):
+        summary[phase] = {}
+        for domain in ('cds_vinyl', 'movies_tv'):
+            rows = [r for r in pairs if (r['phase'], r['domain']) == (phase, domain)]
+            close(sorted(tuple(sorted((r['seed_a'], r['seed_b']))) for r in rows), expected_pairs)
+            n = video_games[SEEDS[0]][phase]['50']['S0']['domains'][domain]['metrics']['all']['n']
+            close([int(r['n']) for r in rows], [n] * len(rows))
+            summary[phase][domain] = {'n': n, 'pairs': len(rows)}
+            for precision in ('bf16', 'fp32'):
+                scores = {}
+                for metric in ('deep_pct', 'rbo'):
+                    values = [float(r[f'{precision}_{metric}']) for r in rows]
+                    scores[metric] = {'median': median(values), 'min': min(values), 'max': max(values)}
+                summary[phase][domain][precision] = scores
+    return summary
 
 
 close(paired([0]*5)['ci95'], [0, 0])
@@ -81,6 +136,10 @@ for phase in ('validation','test'):
         values=[100*(score_l2(r)-before(s)) for s,r in zip(SEEDS,rows)]
         got=paired(values)
         close(got['mean'],ref['mean']);close(got['ci95'],[ref['lo'],ref['hi']])
+video_games = records['groups']['sasrec-video_games']['seeds']
+output['sasrec-video_games']['50']['return_intervals'] = return_interval_results(video_games)
+output['sasrec-video_games']['50']['base_list_variation'] = base_variation_results(video_games)
+print('Recomputed Video Games return-interval contrasts and BF16/FP32 Base seed-pair summaries.')
 for entry in read('source_manifest.json'):
     p=ROOT/entry['path']
     assert hashlib.sha256(p.read_bytes()).hexdigest()==entry['package_sha256'], entry['path']
