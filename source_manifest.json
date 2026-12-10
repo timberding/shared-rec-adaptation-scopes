@@ -188,7 +188,19 @@
   {
     "path": "scripts/scope_policy.py",
     "original_sha256": "1bf2f5db075ffe5035fd076c7eb2dddb04828c283a0d5435eadcd776a8936492",
-    "package_sha256": "f6fe8b9bbfb6b4548be0d3f45cebfad1174b169e600a4a4de6b73a96aa498b95",
-    "changes": "verbatim policy function with portable standard-library imports"
+    "package_sha256": "6b4fa4c65c8bdb0990aa9465e4765ca845d4ed019509a84b21df989c851c403f",
+    "changes": "Shared validation-policy replay for the archived seven scopes and the four-target SASRec extension."
+  },
+  {
+    "path": "reference_source/experiments/ipm_routed_lora_20261210/routed_lora.py",
+    "original_sha256": "5794ac45020e62fcb6dd3e9313b9c4306ba733d7bcd3996fd43e8f0b80c2f0dd",
+    "package_sha256": "5794ac45020e62fcb6dd3e9313b9c4306ba733d7bcd3996fd43e8f0b80c2f0dd",
+    "changes": "none"
+  },
+  {
+    "path": "reference_source/experiments/ipm_routed_lora_20261210/run.py",
+    "original_sha256": "fa27e742946f57cc369dedb5bec8e6e72cbfe752575eb725a3e0fd0ca5655cb3",
+    "package_sha256": "fa27e742946f57cc369dedb5bec8e6e72cbfe752575eb725a3e0fd0ca5655cb3",
+    "changes": "none"
   }
 ]

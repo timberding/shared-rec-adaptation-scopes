@@ -1,4 +1,5 @@
 """Recompute validation choices and seed-paired contrasts from included records."""
+import argparse
 import ast
 import csv
 import hashlib
@@ -8,6 +9,7 @@ from itertools import combinations
 from pathlib import Path
 from statistics import mean, median, stdev
 from scope_policy import policy
+from reproduce_selected import replay_figure, selected_results
 
 ROOT = Path(__file__).resolve().parents[1]
 read = lambda name: json.loads((ROOT / name).read_text())
@@ -15,6 +17,15 @@ records = read('records/paired_records.json')
 expected = read('records/expected_results.json')
 SEEDS = list(map(str, records['seeds']))
 checks = 0
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--bootstrap", action="store_true", help="rerun all 16 user-by-seed intervals (requires NumPy)")
+parser.add_argument("--write", action="store_true", help="write recomputed_results.json")
+args = parser.parse_args()
+if args.bootstrap:
+    try:
+        import numpy
+    except ImportError:
+        parser.error("--bootstrap needs NumPy. Install the version in ARTIFACT_QUICKSTART.md.")
 
 
 def close(a, b):
@@ -123,7 +134,7 @@ for group, row in records['groups'].items():
                     close(paired(differences), val)
         output[group][horizon]={'choices':{k:chosen[k] for k in ('unrestricted','joint','exact','capped')},'compact_minus_exact_pp':compact,'scope_minus_base_pp':scopes,'replay_and_distillation':truth['replay_and_distillation']}
     c=output[group]['50'];e=c['compact_minus_exact_pp']
-    print(f"{group}: exact={c['choices']['exact']}, 1MiB={c['choices']['capped']}; compact-exact={e['mean']:+.6f} pp [{e['ci95'][0]:+.6f}, {e['ci95'][1]:+.6f}]")
+    print(f"[original] {group}: exact={c['choices']['exact']}, 1MiB={c['choices']['capped']}; compact-exact={e['mean']:+.6f} pp [{e['ci95'][0]:+.6f}, {e['ci95'][1]:+.6f}]")
 # The secondary L2 calibration is separate from the original seven-scope policy.
 l2=read('records/l2_analysis.json')
 for phase in ('validation','test'):
@@ -140,11 +151,26 @@ video_games = records['groups']['sasrec-video_games']['seeds']
 output['sasrec-video_games']['50']['return_intervals'] = return_interval_results(video_games)
 output['sasrec-video_games']['50']['base_list_variation'] = base_variation_results(video_games)
 print('Recomputed Video Games return-interval contrasts and BF16/FP32 Base seed-pair summaries.')
+output["sasrec_video_games_replay_figure_3"] = replay_figure(records["groups"]["sasrec-video_games"], SEEDS, paired)
+extended = selected_results(records, read, close, paired, args.bootstrap)
+output["sasrec_50_epoch_with_lora"] = extended
+for target, row in extended["targets"].items():
+    panel = row["figure_5"]
+    effect = panel["capped_minus_uncapped"]
+    print(f"[eight scopes] {target}: exact={panel['choices']['exact']}, 1MiB={panel['choices']['capped']}; "
+          f"capped minus exact={effect['mean']:+.6f} pp [{effect['low']:+.6f}, {effect['high']:+.6f}]")
+counts = extended["non_target_request_model_comparisons"]
+print(f"LoRA preservation records: {counts['validation']:,} validation and {counts['test']:,} test request–model comparisons.")
+if args.bootstrap:
+    print("Recomputed 16 crossed user-by-seed intervals from frequency counts.")
+for name, digest in read("file_hashes.json").items():
+    assert hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == digest, name
 for entry in read('source_manifest.json'):
     p=ROOT/entry['path']
     assert hashlib.sha256(p.read_bytes()).hexdigest()==entry['package_sha256'], entry['path']
     if p.suffix=='.py': ast.parse(p.read_text(), filename=entry['path'])
-print(f'PASS: {checks} numeric/structural comparisons; 7 settings, 5 paired seeds, 3 horizons. Training and request-level rescoring not run.')
+print(f'PASS: {checks} numeric/structural comparisons. Original seven-scope results plus the four-target, '
+      '50-epoch SASRec extension. Evidence starts from saved records.')
 # Writing is opt-in to keep an extracted reviewer package immutable by default.
-if '--write' in __import__('sys').argv:
+if args.write:
     Path('recomputed_results.json').write_text(json.dumps(output,indent=2,allow_nan=False)+'\n')

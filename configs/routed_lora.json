@@ -1,0 +1,42 @@
+{
+  "parents_run": "deltagate_ipm_horizon_100_20261115",
+  "parents_plan_sha": "fb01748926b5c543840af6d342649b46faee1bcda1ca219192ad71ddd6e276cb",
+  "inputs_sha": "8d04b34989a84ef7e55aa464d0b965a4141cc6bbac871e67e1f688de7ffc1062",
+  "seeds": [
+    9308,
+    42096,
+    169953,
+    231339,
+    799822
+  ],
+  "targets": [
+    "video_games",
+    "cds_vinyl",
+    "shopping",
+    "restaurants"
+  ],
+  "epochs": 50,
+  "validation_interval": 2,
+  "batch_size": 2048,
+  "eval_batch_size": 512,
+  "rank": 8,
+  "alpha": 8,
+  "adapter_dropout": 0,
+  "lr": 0.001,
+  "adamw_weight_decay": 0.01,
+  "encoder": "Independent rank-8 updates to packed QKV, attention output, FFN input and FFN output matrices in both frozen SASRec layers. No bias or other base update.",
+  "time": "Original Additive Time projection and initialization from identical seed. Train the projection and LoRA factors together on all target training prefixes.",
+  "initialization": "A Kaiming uniform; B zero; alpha/r=1",
+  "trainable_parameters": 20672,
+  "selection": "Every even epoch through 50; maximize covered >365d validation NDCG@10, earliest tie. At each target lock all five seeds and four policy selections before releasing LoRA test scoring. Historical test region previously examined. No model or rank search.",
+  "statistics": "Paired t and paired crossed user x seed percentile intervals per target. LoRA minus original capped selection, Head + Time and Base. Additional candidate included in established four validation policies. Winner always determined by validation.",
+  "gates": "Deployment export of all target-specific factors and time projection <1048576 bytes, verified fresh reload; all logits, ranks and ordered Top-10 on each non-target validation/test request identical to frozen Base. Abort on checksums, nonfinite scores, count or preservation failure.",
+  "original_freeze": {
+    "video_games": "772e081fe8699d870e35926f7cee014e6b5343953e314ad7f59cdf762507cf78",
+    "cds_vinyl": "ca8a5238c660b4a46b8fceecb812919d4314bbdc664a856f6ea557ea00e2107a",
+    "shopping": "97d0d423d4468b87854404798da5d7e10056804ae2a93f18b2d1077ea53154f6",
+    "restaurants": "045cb942ee9deedb270a26fd79f91e3d2c40eb8a136f73a2eaf09f40d8accf7f"
+  },
+  "experiment_plan_sha256": "f7cc5029ace7dec861a1d4c6a2c82e4a5dbdac726f6c86a6fd13fa50c3a88b03",
+  "precision": "BF16 autocast"
+}
