@@ -41,18 +41,23 @@ The core scope labels are `S0` (Base), `S4a` (Additive Time), `S5` (DeltaGate),
 The [records](records/) also include separate regularization and precision
 diagnostics.
 
-Two appendix tables use additional summaries from the SASRec Video Games setting.
+The following records cover the SASRec Video Games evaluations.
 
-- Table 12 uses [per-seed return-interval scores](records/video_games_return_intervals.json)
+- [Supplementary Data S1: temporal and continued-training controls](records/video_games_controls.csv)
+  gives Hit@10 and NDCG@10 (%) on 2,986 catalog-covered test returns after gaps
+  over 365 days. Learned controls report five-seed means. Training-period
+  popularity is deterministic. The epoch limit refers to the stage named in
+  each row.
+- The return-interval comparison uses [per-seed return-interval scores](records/video_games_return_intervals.json)
   on eligible test requests, with separate results for catalog-covered targets.
   The checkpoints were selected on long-gap validation under the 50-epoch limit.
-- Table 14 uses [non-target list comparisons across Base fits](records/video_games_base_variation.csv).
+- The independent-Base comparison uses [non-target list comparisons across Base fits](records/video_games_base_variation.csv).
   The file gives all ten unordered seed pairs for each validation or test split
   and each non-target domain, with BF16 and FP32 scores. Deep replacement is the
   percentage of requests losing at least five Top-10 items. RBO uses depth ten
   and persistence 0.9.
 
-Run the quickstart command with `--write` to save these paired contrasts and
+Run the quickstart command with `--write` to save the return-interval contrasts and
 median/minimum/maximum summaries to `recomputed_results.json` under the
 `sasrec-video_games` setting and `50` budget.
 

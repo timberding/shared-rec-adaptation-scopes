@@ -1,0 +1,8 @@
+control,target_domain,split,cohort,requests,training_stage,epoch_limit_for_stage,seeds_averaged,hit10_percent,ndcg10_percent
+Training-period popularity,Video Games,test,catalog-covered; gap > 365 days,2986,training-period item counts,0,0,1.4065639652,0.5666679655
+DeltaGate history-only gate,Video Games,test,catalog-covered; gap > 365 days,2986,adaptation from Base,10,5,2.9336905559,1.3949120685
+Capacity-matched gap-only gate,Video Games,test,catalog-covered; gap > 365 days,2986,adaptation from Base,10,5,2.9470864032,1.3970656698
+Continued training without time input,Video Games,test,catalog-covered; gap > 365 days,2986,adaptation from Base,10,5,2.9135967850,1.4176403232
+Time-aware base,Video Games,test,catalog-covered; gap > 365 days,2986,independent pretraining,20,5,3.1346282652,1.5227339072
+Time-aware base followed by DeltaGate,Video Games,test,catalog-covered; gap > 365 days,2986,adaptation from time-aware base,10,5,3.1212324180,1.5205911654
+MEANTIME,Video Games,test,catalog-covered; gap > 365 days,2986,independent pretraining,20,5,3.0743469524,1.4436570610
