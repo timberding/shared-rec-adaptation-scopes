@@ -24,12 +24,19 @@ and their frequency counts. They carry no identifiers or request order.
 The script checks 16 intervals, four for the original compact versus
 Head + Time contrast and twelve for the LoRA contrasts in the four targets.
 
-With `--write`, the script produces `recomputed_results.json` in the current
-directory. The `sasrec_50_epoch_with_lora` section contains the Figure 5
-effects, LoRA means, validation-window diagnostic and paired intervals.
-The `sasrec_video_games_replay_figure_3` section contains the replay series.
-The original group keys contain the three-budget summaries and the
-Video Games return-interval and Base-variation records.
+The default command also checks [all 32 test rows](records/test_all_scopes.csv),
+the [Figure 3 contrasts](records/selected_returns.csv) and the
+[ten-epoch comparison](records/video_games_protocol_scores.csv) against
+their per-seed inputs. To write fresh copies into a directory of your choice:
+
+```bash
+python3 -B scripts/manuscript_tables.py --export outputs
+```
+
+With `--write`, the main checker produces `recomputed_results.json` in the current
+directory. Its `manuscript` key contains the Figure 2 series, Figure 3 contrasts,
+all-candidate test outcomes and time-split scores. Historical output keys are
+retained for existing readers of the archive.
 
 Reproducing these summaries requires no source reviews or checkpoints.
 The score-preservation counts refer to request–model comparisons across

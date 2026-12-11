@@ -8,6 +8,7 @@ import math
 from itertools import combinations
 from pathlib import Path
 from statistics import mean, median, stdev
+from manuscript_tables import check_tables, tables
 from scope_policy import policy
 from reproduce_selected import replay_figure, selected_results
 
@@ -158,7 +159,16 @@ for target, row in extended["targets"].items():
     panel = row["figure_5"]
     effect = panel["capped_minus_uncapped"]
     print(f"[eight scopes] {target}: exact={panel['choices']['exact']}, 1MiB={panel['choices']['capped']}; "
-          f"capped minus exact={effect['mean']:+.6f} pp [{effect['low']:+.6f}, {effect['high']:+.6f}]")
+          f"capped minus exact, five-seed t interval={effect['mean']:+.6f} pp [{effect['low']:+.6f}, {effect['high']:+.6f}]")
+generated = tables(records, read("records/routed_lora.json"), read("records/paired_bootstrap.json"))
+check_tables(generated)
+output["manuscript"] = {
+    "figure_2": output["sasrec_video_games_replay_figure_3"],
+    "figure_3": generated["selected_returns.csv"],
+    "test_all_scopes": generated["test_all_scopes.csv"],
+    "video_games_protocol_scores": generated["video_games_protocol_scores.csv"],
+}
+print("Verified 32 held-out candidate rows, four Figure 3 rows and twelve protocol-comparison rows.")
 counts = extended["non_target_request_model_comparisons"]
 print(f"LoRA preservation records: {counts['validation']:,} validation and {counts['test']:,} test request–model comparisons.")
 if args.bootstrap:

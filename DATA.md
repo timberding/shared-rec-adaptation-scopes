@@ -45,3 +45,11 @@ requires the original data release, the preprocessing environment, binding
 manifests and the relevant checkpoints. They are outside this reviewer
 package. For a CPU replay of the reported comparisons, see the
 [quickstart](ARTIFACT_QUICKSTART.md).
+
+For the ten-epoch protocol comparison in §5.3, the
+[per-user input](records/video_games_per_user_scores.csv) contains the original
+aggregate Hit@10 and NDCG@10 fractions for six scopes and five seeds, each on
+10,596 long-gap Video Games test returns. The common-calendar scores come from
+the ten-epoch entries for the same scopes and seeds on 2,986 covered returns.
+The data preparation, available catalog and test requests also differ between
+protocols. The CSV files identify the two populations separately.

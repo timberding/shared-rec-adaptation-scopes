@@ -175,7 +175,7 @@ def selected_results(records, read, close, paired, full_bootstrap=False):
 
 
 def replay_figure(group, seeds, paired):
-    """Return the score and list-drift series rendered in Figure 3."""
+    """Return the score and list-drift series rendered in Figure 2."""
     methods = ("S4a", "S7", "S8", "Replay", "Distill_1", "Distill_4")
     return {
         domain: {

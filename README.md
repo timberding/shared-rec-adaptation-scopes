@@ -33,17 +33,29 @@ user-by-seed intervals and save the recomputed result file.
 
 ## Find the evidence
 
-| In the manuscript | Records and code |
+| Paper | Evidence in this archive |
 | --- | --- |
-| Table 1 and §4, update scopes | [Original model definitions](reference_source/experiments/ipm_global_time_20261111/train.py), [LoRA module](reference_source/experiments/ipm_routed_lora_20261210/routed_lora.py) and [fixed LoRA configuration](configs/routed_lora.json) |
-| Table 2 and §5, chronological evaluation | [Data guide](DATA.md) and [original experiment configuration](configs/experiment.json) |
-| Tables 4–6 and Figure 5, policy choices and subsequent test outcomes | [Selection policy](scripts/scope_policy.py), [original per-seed metrics](records/paired_records.json) and [LoRA per-seed metrics, selection curves and preservation checks](records/routed_lora.json) |
-| Table A.1B and A.1D, paired uncertainty | [Paired frequency counts](records/paired_bootstrap.json) and [resampling code](scripts/resampling.py) |
-| §8, selection across time | [Fixed-checkpoint validation windows](records/validation_windows.json) using the four original exact-preserving candidates |
-| Figure 3 and Table C.1A, matched label replay and score distillation | [Original per-seed metrics](records/paired_records.json) under `sasrec-video_games`, budget `50`. `Distill_1` and `Distill_4` use replay weights 1 and 4 |
-| Supplementary Data S1, temporal and continued-training controls | [Video Games controls](records/video_games_controls.csv). Seven rows on 2,986 covered long-gap test returns, with the training stage and epoch limit in each row |
-| Table B.2, recovery by inactivity interval | [Video Games return-interval scores](records/video_games_return_intervals.json), on all eligible and catalog-covered test requests using fixed 50-epoch-budget checkpoints |
-| Table D.1, independent Base variation | [Non-target list comparisons across Base fits](records/video_games_base_variation.csv). All ten seed pairs per validation or test split and non-target domain in BF16 and FP32 |
+| Figure 1 and Table 2. Calendar and catalog reach | [Split builders and eligibility](DATA.md), [cohort sizes and dates](configs/experiment.json) and the `long_all` and `long_known` counts in the [per-seed records](records/paired_records.json) |
+| Table 1. Eight candidates and the matched replay comparison | [Model definitions](reference_source/experiments/ipm_global_time_20261111/train.py), [target-routed LoRA](reference_source/experiments/ipm_routed_lora_20261210/routed_lora.py), [fixed configuration](configs/routed_lora.json) and [replay losses](reference_source/experiments/ipm_global_time_20261111/replay_vg_20261111/replay.py) |
+| §5.3. Two time-split protocols | [Ten-epoch Video Games scores](records/video_games_protocol_scores.csv) for the six scopes available under both protocols, with [per-user scores by seed](records/video_games_per_user_scores.csv). The cohorts and catalogs differ. |
+| Figure 2 and §6. Non-target hits and lists | [Paired records](records/paired_records.json), group `sasrec-video_games`, test, 50 epochs, field `retained`. [Analysis](scripts/reproduce_selected.py) recomputes both panels. `Distill_1` is the equal-weight comparison. The GRU and BiSSD groups contain the separate label-replay checks. |
+| Table 3. Four validation policies | [Selection rules](scripts/scope_policy.py), [original per-seed validation records](records/paired_records.json) and [LoRA records and locked choices](records/routed_lora.json) |
+| Table 4. Test outcomes | [Complete held-out results for all eight candidates across four targets](records/test_all_scopes.csv). Each row gives target NDCG@10 and Hit@10, plus the hit change and deep-replacement rate in each other domain. |
+| Figure 3. Selected compact update versus Head + Time | [Four plotted contrasts and intervals](records/selected_returns.csv), [paired frequency counts](records/paired_bootstrap.json) and [user-by-seed resampling](scripts/resampling.py) |
+| §8. Scope selection across time | [Counts, scores and winners by validation half](records/validation_windows.json) at fixed full-window checkpoints for the four original fixed-path candidates |
+
+The [CSV generator](scripts/manuscript_tables.py) rebuilds the test table, figure
+data and time-split comparison on CPU. Test accuracy is the five-seed mean on
+catalog-covered first returns after more than 365 days. Each non-target column
+uses all eligible requests in the named domain. Hit changes are percentage
+points relative to the corresponding seed's Base. Deep replacement is the
+percentage of lists missing at least five original Top-10 items. The uncertainty
+in Figure 3 conditions on the validation choices. Table 4's intervals for the
+selected update versus Base use five paired seeds.
+
+Additional records include [independent Base comparisons](records/video_games_base_variation.csv),
+[time and continued-training controls](records/video_games_controls.csv) and
+[return-interval scores](records/video_games_return_intervals.json).
 
 The scope codes are `S0` (Base), `S4a` (Additive Time), `S5` (DeltaGate),
 `S6` (Head + Time), `S7` (Regularized Shared), `S8` (Shared FT), `Replay`
