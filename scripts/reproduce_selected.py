@@ -1,9 +1,18 @@
 """Recompute the routed LoRA comparison, split-window diagnostic, and replay plot data."""
 from datetime import date, timedelta
-from math import fsum, isfinite
-from statistics import mean
+from math import fsum, isfinite, sqrt
+from statistics import mean, stdev
 
 from scope_policy import EXACT, PLAN, policy, select_from_means
+
+
+def pair_by_seed(values, seeds):
+    values = list(values)
+    assert len(seeds) == len(values) == 5 and all(isfinite(value) for value in values)
+    center = mean(values)
+    half_width = 2.7764451051977987 * stdev(values) / sqrt(len(seeds))
+    return {"mean": center, "ci95": [center - half_width, center + half_width],
+            "by_seed": dict(zip(seeds, values))}
 
 
 def phase_metrics(group, seed, phase, method, domain, population="long_known"):
@@ -175,7 +184,7 @@ def selected_results(records, read, close, paired, full_bootstrap=False):
 
 
 def replay_figure(group, seeds, paired):
-    """Return the score and list-drift series rendered in Figure 2."""
+    """Return the score and list-drift series rendered in the earlier Video Games figure."""
     methods = ("S4a", "S7", "S8", "Replay", "Distill_1", "Distill_4")
     return {
         domain: {

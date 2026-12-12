@@ -7,10 +7,10 @@ import json
 import math
 from itertools import combinations
 from pathlib import Path
-from statistics import mean, median, stdev
+from statistics import mean, median
 from manuscript_tables import check_tables, tables
 from scope_policy import policy
-from reproduce_selected import replay_figure, selected_results
+from reproduce_selected import bootstrap_summary, pair_by_seed, phase_metrics, replay_figure, selected_results
 
 ROOT = Path(__file__).resolve().parents[1]
 read = lambda name: json.loads((ROOT / name).read_text())
@@ -19,7 +19,7 @@ expected = read('records/expected_results.json')
 SEEDS = list(map(str, records['seeds']))
 checks = 0
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--bootstrap", action="store_true", help="rerun all 16 user-by-seed intervals (requires NumPy)")
+parser.add_argument("--bootstrap", action="store_true", help="rerun all 17 user-by-seed intervals (requires NumPy)")
 parser.add_argument("--write", action="store_true", help="write recomputed_results.json")
 args = parser.parse_args()
 if args.bootstrap:
@@ -45,10 +45,7 @@ def close(a, b):
 
 
 def paired(values):
-    assert len(values) == 5 and all(math.isfinite(v) for v in values)
-    m = mean(values)
-    half = 2.7764451051977987 * stdev(values) / math.sqrt(5)
-    return {'mean': m, 'ci95': [m-half, m+half], 'by_seed': dict(zip(SEEDS, values))}
+    return pair_by_seed(values, SEEDS)
 
 
 def return_interval_results(video_games):
@@ -158,21 +155,50 @@ output["sasrec_50_epoch_with_lora"] = extended
 for target, row in extended["targets"].items():
     panel = row["figure_5"]
     effect = panel["capped_minus_uncapped"]
-    print(f"[eight scopes] {target}: exact={panel['choices']['exact']}, 1MiB={panel['choices']['capped']}; "
+    print(f"[eight-scope archive] {target}: exact={panel['choices']['exact']}, 1MiB={panel['choices']['capped']}; "
           f"capped minus exact, five-seed t interval={effect['mean']:+.6f} pp [{effect['low']:+.6f}, {effect['high']:+.6f}]")
-generated = tables(records, read("records/routed_lora.json"), read("records/paired_bootstrap.json"))
+distill = read("records/matched_distillation.json")
+generated = tables(records, read("records/routed_lora.json"), read("records/paired_bootstrap.json"), distill)
 check_tables(generated)
+joint_row, = (row for row in generated["validation_choices.csv"]
+              if row["target"] == "Restaurants" and row["policy"] == "joint")
+close(joint_row["scope_id"], "Distill_1")
+restaurant = records["groups"]["sasrec-restaurants"]
+fits = distill["targets"]["restaurants"]["by_seed"]
+joint_test = {
+    "Distill_1": [100 * fits[seed]["test"]["ndcg10"] for seed in SEEDS],
+    "S6": [100 * phase_metrics(restaurant, seed, "test", "S6", "restaurants")["ndcg10"] for seed in SEEDS],
+}
+joint_bootstrap = distill["restaurants_joint_bootstrap"]
+close(joint_bootstrap["draws"], 100_000)
+recompute_joint = None
+if args.bootstrap:
+    from resampling import crossed_interval
+
+    def recompute_joint(bins):
+        return crossed_interval(bins, joint_bootstrap["draws"], joint_bootstrap["rng_seed"])
+
+contrast_name = "Distill_1_minus_S6"
+joint_interval = bootstrap_summary(
+    {contrast_name: joint_bootstrap}, joint_test, fits[SEEDS[0]]["test"]["n"],
+    {contrast_name}, paired, close, recompute_joint,
+)[contrast_name]
 output["manuscript"] = {
-    "figure_2": output["sasrec_video_games_replay_figure_3"],
+    "validation_all_scopes": generated["validation_all_scopes.csv"],
+    "validation_choices": generated["validation_choices.csv"],
+    "figure_2": generated["matched_replay.csv"],
     "figure_3": generated["selected_returns.csv"],
     "test_all_scopes": generated["test_all_scopes.csv"],
+    "restaurants_model_checks": generated["restaurants_model_checks.csv"],
+    "restaurants_joint_distill_minus_head_pp": joint_interval,
     "video_games_protocol_scores": generated["video_games_protocol_scores.csv"],
 }
-print("Verified 32 held-out candidate rows, four Figure 3 rows and twelve protocol-comparison rows.")
+print("Verified nine candidates per target: 36 validation scores, 36 held-out scores and 16 policy choices.")
+print("Verified eight matched Figure 2 domain pairs, four Figure 3 contrasts and the Restaurants model checks.")
 counts = extended["non_target_request_model_comparisons"]
 print(f"LoRA preservation records: {counts['validation']:,} validation and {counts['test']:,} test request–model comparisons.")
 if args.bootstrap:
-    print("Recomputed 16 crossed user-by-seed intervals from frequency counts.")
+    print("Recomputed 17 crossed user-by-seed intervals from frequency counts, including Figure 3 and the Restaurants joint-policy contrast.")
 for name, digest in read("file_hashes.json").items():
     assert hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == digest, name
 for entry in read('source_manifest.json'):
@@ -180,7 +206,7 @@ for entry in read('source_manifest.json'):
     assert hashlib.sha256(p.read_bytes()).hexdigest()==entry['package_sha256'], entry['path']
     if p.suffix=='.py': ast.parse(p.read_text(), filename=entry['path'])
 print(f'PASS: {checks} numeric/structural comparisons. Original seven-scope results plus the four-target, '
-      '50-epoch SASRec extension. Evidence starts from saved records.')
+      'nine-candidate, 50-epoch SASRec comparison. Evidence starts from saved records.')
 # Writing is opt-in to keep an extracted reviewer package immutable by default.
 if args.write:
     Path('recomputed_results.json').write_text(json.dumps(output,indent=2,allow_nan=False)+'\n')

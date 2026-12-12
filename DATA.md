@@ -40,6 +40,15 @@ entry per seed, in the order listed in the record. The entries are in
 percentage points. User identifiers, dates, item identifiers and request
 order are absent from the bootstrap inputs.
 
+[Matched replay records](records/matched_distillation.json) add the unit-weight
+Distillation Replay fits for all four SASRec targets. Per-seed entries give
+validation and test aggregates, selected epochs and matched sample counts. Each
+target records the locked validation choices. The test contrast for the
+Restaurants joint-policy choice uses frequency counts of the difference from
+Head + Time in the same format. The reference
+[adaptation loop](reference_source/experiments/ipm_horizon_100_20261115/fit_adaptation.py)
+loads the fixed Base teacher and the replay kernel.
+
 Byte-identical reconstruction of model arrays and training runs also
 requires the original data release, the preprocessing environment, binding
 manifests and the relevant checkpoints. They are outside this reviewer

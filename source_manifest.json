@@ -188,8 +188,8 @@
   {
     "path": "scripts/scope_policy.py",
     "original_sha256": "1bf2f5db075ffe5035fd076c7eb2dddb04828c283a0d5435eadcd776a8936492",
-    "package_sha256": "6b4fa4c65c8bdb0990aa9465e4765ca845d4ed019509a84b21df989c851c403f",
-    "changes": "Shared validation-policy replay for the archived seven scopes and the four-target SASRec extension."
+    "package_sha256": "ba61cbe6bfabbf55cee7df21ba4f6701cef978b666a156c592d2dd438b2264a8",
+    "changes": "Shared validation rules with optional extra exact-path and shared-update candidates."
   },
   {
     "path": "reference_source/experiments/ipm_routed_lora_20261210/routed_lora.py",

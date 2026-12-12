@@ -1,0 +1,21 @@
+target,seed,window,non_target,requests,net_hits_vs_base,delta_hit_pp,deep_pct,hit_pass,list_pass,model_pass
+Restaurants,9308,validation,Beauty & Spas,1015,2,0.197044334975,0.098522167488,True,True,False
+Restaurants,9308,validation,Shopping,2116,-3,-0.141776937618,0.330812854442,False,True,False
+Restaurants,42096,validation,Beauty & Spas,1015,-2,-0.197044334975,1.083743842365,False,True,False
+Restaurants,42096,validation,Shopping,2116,3,0.141776937618,0.378071833648,True,True,False
+Restaurants,169953,validation,Beauty & Spas,1015,-5,-0.492610837438,0.394088669951,False,True,False
+Restaurants,169953,validation,Shopping,2116,1,0.047258979206,0.567107750473,True,True,False
+Restaurants,231339,validation,Beauty & Spas,1015,0,0.000000000000,0.788177339901,True,True,True
+Restaurants,231339,validation,Shopping,2116,0,0.000000000000,0.330812854442,True,True,True
+Restaurants,799822,validation,Beauty & Spas,1015,5,0.492610837438,0.492610837438,True,True,True
+Restaurants,799822,validation,Shopping,2116,2,0.094517958412,0.425330812854,True,True,True
+Restaurants,9308,test,Beauty & Spas,1091,4,0.366636113657,2.383134738772,True,True,True
+Restaurants,9308,test,Shopping,2204,3,0.136116152450,2.268602540835,True,True,True
+Restaurants,42096,test,Beauty & Spas,1091,2,0.183318056829,2.474793767186,True,True,True
+Restaurants,42096,test,Shopping,2204,9,0.408348457350,1.315789473684,True,True,True
+Restaurants,169953,test,Beauty & Spas,1091,8,0.733272227314,2.383134738772,True,True,True
+Restaurants,169953,test,Shopping,2204,2,0.090744101633,1.905626134301,True,True,True
+Restaurants,231339,test,Beauty & Spas,1091,-4,-0.366636113657,3.116406966086,False,True,False
+Restaurants,231339,test,Shopping,2204,5,0.226860254083,2.767695099819,True,True,False
+Restaurants,799822,test,Beauty & Spas,1091,2,0.183318056829,2.291475710357,True,True,False
+Restaurants,799822,test,Shopping,2204,-3,-0.136116152450,2.586206896552,False,True,False

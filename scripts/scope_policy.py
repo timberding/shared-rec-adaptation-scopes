@@ -6,9 +6,9 @@ PLAN=json.loads((Path(__file__).resolve().parents[1]/"configs/experiment.json").
 EXACT=tuple(PLAN["exact_methods"])
 SCOPE_CANDIDATES=("S0", *PLAN["methods"])
 
-def policy(by_seed, extra_exact=()):
+def policy(by_seed, extra_exact=(), extra_candidates=()):
     means = {}
-    for method in (*SCOPE_CANDIDATES, *extra_exact):
+    for method in (*SCOPE_CANDIDATES, *extra_exact, *extra_candidates):
         values = [row[method] for row in by_seed]
         means[method] = {
             "ndcg": mean(row["selection_ndcg"] for row in values),
